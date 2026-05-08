@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Task Portal</title>
+  <base target="_top">
 
   <style>
     body{
@@ -17,19 +17,15 @@
     th, td{
       border:1px solid #ccc;
       padding:10px;
-      text-align:left;
-    }
-
-    th{
-      background:#f4f4f4;
     }
   </style>
 </head>
+
 <body>
 
 <h2>Task Portal</h2>
 
-<table id="taskTable">
+<table>
   <thead>
     <tr>
       <th>Timestamp</th>
@@ -40,33 +36,34 @@
     </tr>
   </thead>
 
-  <tbody></tbody>
+  <tbody id="tableBody"></tbody>
 </table>
 
 <script>
 
-const url = "https://script.google.com/macros/s/AKfycbxFAiJ4CnnguyK7PxbvD1ujlZcKvxzmv4x6ikMKFxY/dev";
+google.script.run.withSuccessHandler(function(data){
 
-fetch(url)
-  .then(res => res.json())
-  .then(data => {
+  let rows = JSON.parse(data);
 
-    let tbody = document.querySelector("#taskTable tbody");
+  let html = "";
 
-    data.forEach(row => {
+  rows.forEach(function(row){
 
-      tbody.innerHTML += `
-        <tr>
-          <td>${row.Timestamp}</td>
-          <td>${row.taskID}</td>
-          <td>${row["Email address"]}</td>
-          <td>${row["Task Name"]}</td>
-          <td>${row["Owner/Assigned To:"]}</td>
-        </tr>
-      `;
-    });
+    html += `
+      <tr>
+        <td>${row.Timestamp}</td>
+        <td>${row.taskID}</td>
+        <td>${row["Email address"]}</td>
+        <td>${row["Task Name"]}</td>
+        <td>${row["Owner/Assigned To:"]}</td>
+      </tr>
+    `;
 
   });
+
+  document.getElementById("tableBody").innerHTML = html;
+
+}).getSheetData();
 
 </script>
 
